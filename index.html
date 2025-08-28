@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falcon - Workflow Orchestrator</title>
+    <link rel="stylesheet" href="workflow-orchestrator.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header/Navigation -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-bolt"></i>
+                    <span>Falcon</span>
+                </div>
+                <nav class="main-nav">
+                    <a href="#" class="nav-item">Dashboard</a>
+                    <a href="#" class="nav-item">Network Analysis</a>
+                    <a href="#" class="nav-item active">Workflow Orchestrator</a>
+                    <a href="#" class="nav-item">Automation</a>
+                    <a href="#" class="nav-item">Reports</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <span>Shayoni</span>
+                    <div class="avatar">S</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Agent Experience Overlay -->
+            <div class="agent-overlay" id="agentOverlay">
+                <div class="agent-modal">
+                    <div class="agent-modal-header">
+                        <h2><i class="fas fa-robot"></i> Workflow Assistant</h2>
+                        <button class="close-overlay" id="closeAgentOverlay">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Mode Selection -->
+                    <div class="mode-selection">
+                        <div class="mode-tabs">
+                            <button class="mode-tab active" data-mode="agent">
+                                <i class="fas fa-magic"></i>
+                                Agent Mode
+                            </button>
+                            <button class="mode-tab" data-mode="self-serve">
+                                <i class="fas fa-tools"></i>
+                                Self-Serve Mode
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Agent Mode Content -->
+                    <div class="mode-content agent-mode active" id="agentMode">
+                        <div class="agent-prompt-section">
+                            <h3>Describe Your Workflow</h3>
+                            <p>Tell me what you want to accomplish, and I'll help you build the workflow automatically.</p>
+                            
+                            <div class="prompt-form">
+                                <div class="form-group">
+                                    <label for="workflowIntent">Workflow Intent & Overall Goal</label>
+                                    <textarea id="workflowIntent" placeholder="e.g., Monitor network devices, automatically restart services when issues are detected, and create incident tickets..."></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="specificActions">Specific Actions & Tests</label>
+                                    <textarea id="specificActions" placeholder="e.g., Run OOB test, execute Lenel connectivity check, perform SNMP availability scan..."></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="customRequirements">Custom Requirements</label>
+                                    <textarea id="customRequirements" placeholder="e.g., Send email notifications to NOC team, integrate with ServiceNow, run every 15 minutes..."></textarea>
+                                </div>
+                                
+                                <div class="suggested-actions">
+                                    <h4>Quick Actions</h4>
+                                    <div class="action-chips">
+                                        <span class="action-chip" data-action="OOB Test">+ OOB Test</span>
+                                        <span class="action-chip" data-action="Lenel Test">+ Lenel Test</span>
+                                        <span class="action-chip" data-action="SNMP Check">+ SNMP Check</span>
+                                        <span class="action-chip" data-action="Email Alert">+ Email Alert</span>
+                                        <span class="action-chip" data-action="Ticket Creation">+ Create Ticket</span>
+                                        <span class="action-chip" data-action="Custom Script">+ Custom Script</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button class="btn btn-primary" id="generateWorkflow">
+                                        <i class="fas fa-magic"></i>
+                                        Generate Workflow
+                                    </button>
+                                    <button class="btn btn-secondary" id="uploadPlaybook">
+                                        <i class="fas fa-upload"></i>
+                                        Upload Existing Playbook
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Self-Serve Mode Content -->
+                    <div class="mode-content self-serve-mode" id="selfServeMode">
+                        <div class="self-serve-section">
+                            <h3>Build Your Workflow Manually</h3>
+                            <p>Drag and drop components from the library to create your workflow step by step.</p>
+                            
+                            <div class="quick-start-options">
+                                <div class="quick-option" data-template="monitoring">
+                                    <i class="fas fa-eye"></i>
+                                    <h4>Device Monitoring</h4>
+                                    <p>Start with basic device monitoring template</p>
+                                </div>
+                                <div class="quick-option" data-template="incident">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <h4>Incident Response</h4>
+                                    <p>Automated incident detection and response</p>
+                                </div>
+                                <div class="quick-option" data-template="maintenance">
+                                    <i class="fas fa-wrench"></i>
+                                    <h4>Maintenance Tasks</h4>
+                                    <p>Scheduled maintenance and updates</p>
+                                </div>
+                                <div class="quick-option" data-template="blank">
+                                    <i class="fas fa-plus"></i>
+                                    <h4>Blank Workflow</h4>
+                                    <p>Start from scratch</p>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-primary" id="startManual">
+                                    <i class="fas fa-play"></i>
+                                    Start Building
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow Orchestrator Header -->
+            <div class="workflow-header">
+                <div class="workflow-title">
+                    <h1>Workflow Orchestrator</h1>
+                    <p>Design and automate your network operations workflows</p>
+                </div>
+                <div class="workflow-actions">
+                    <button class="btn btn-assistant" id="openAgentOverlay">
+                        <i class="fas fa-robot"></i>
+                        AI Agent
+                    </button>
+                    <button class="btn btn-secondary">
+                        <i class="fas fa-save"></i>
+                        Save Workflow
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-play"></i>
+                        Run Workflow
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workflow Builder Container -->
+            <div class="workflow-container">
+                <!-- Left Sidebar - Action/Verse Library -->
+                <div class="sidebar left-sidebar">
+                    <div class="sidebar-header">
+                        <h3>Action/Verse Library</h3>
+                        <button class="btn-icon">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="library-content">
+                        <div class="library-section">
+                            <h4>Device Operations</h4>
+                            <div class="action-item" draggable="true" data-action="check-reachability">
+                                <i class="fas fa-network-wired"></i>
+                                <span>Check Device Reachability</span>
+                            </div>
+                            <div class="action-item" draggable="true" data-action="run-command">
+                                <i class="fas fa-terminal"></i>
+                                <span>Run Lemon/ONOW check</span>
+                            </div>
+                            <div class="action-item" draggable="true" data-action="check-uptime">
+                                <i class="fas fa-clock"></i>
+                                <span>Check Device Uptime</span>
+                            </div>
+                            <div class="action-item" draggable="true" data-action="snmp-check">
+                                <i class="fas fa-radar-chart"></i>
+                                <span>SNMP Availability</span>
+                            </div>
+                            <div class="action-item" draggable="true" data-action="verify-changes">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Verify Scheduled Changes</span>
+                            </div>
+                            <div class="action-item" draggable="true" data-action="oob-test">
+                                <i class="fas fa-tools"></i>
+                                <span>Run OOB test</span>
+                            </div>
+                        </div>
+                        <div class="library-section">
+                            <h4>Custom Actions</h4>
+                            <div class="action-item custom" draggable="true" data-action="custom">
+                                <i class="fas fa-plus"></i>
+                                <span>Create my own Action</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Canvas -->
+                <div class="workflow-canvas">
+                    <div class="canvas-toolbar">
+                        <div class="toolbar-left">
+                            <button class="btn-icon" title="Zoom In">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                            <button class="btn-icon" title="Zoom Out">
+                                <i class="fas fa-search-minus"></i>
+                            </button>
+                            <button class="btn-icon" title="Fit to Screen">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                        </div>
+                        <div class="toolbar-right">
+                            <button class="btn-icon" title="Clear Canvas">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="canvas-area" id="workflow-canvas">
+                        <!-- Sample Workflow -->
+                        <div class="workflow-node start-node" data-node-id="start" style="top: 50px; left: 100px;">
+                            <div class="node-content">
+                                <div class="node-icon">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                                <div class="node-label">Start</div>
+                            </div>
+                            <div class="node-output" data-output="main"></div>
+                        </div>
+
+                        <div class="workflow-node check-node" data-node-id="check1" style="top: 150px; left: 100px;">
+                            <div class="node-input" data-input="main"></div>
+                            <div class="node-content">
+                                <div class="node-label">Preliminary Check 1</div>
+                            </div>
+                            <div class="node-output" data-output="main"></div>
+                        </div>
+
+                        <div class="workflow-node check-node" data-node-id="check2" style="top: 250px; left: 100px;">
+                            <div class="node-input" data-input="main"></div>
+                            <div class="node-content">
+                                <div class="node-label">Preliminary Check 2</div>
+                            </div>
+                            <div class="node-output" data-output="main"></div>
+                        </div>
+
+                        <div class="workflow-node condition-node" data-node-id="condition" style="top: 350px; left: 100px;">
+                            <div class="node-input" data-input="main"></div>
+                            <div class="node-content">
+                                <div class="node-label">If Condition</div>
+                            </div>
+                            <div class="node-output true-output" data-output="true">True</div>
+                            <div class="node-output false-output" data-output="false">False</div>
+                        </div>
+
+                        <div class="workflow-node action-node" data-node-id="action1" style="top: 450px; left: 250px;">
+                            <div class="node-input" data-input="main"></div>
+                            <div class="node-content">
+                                <div class="node-label">Run an action or script/ playbook</div>
+                            </div>
+                            <div class="node-output" data-output="main"></div>
+                        </div>
+
+                        <div class="workflow-node action-node" data-node-id="email" style="top: 450px; left: 50px;">
+                            <div class="node-input" data-input="main"></div>
+                            <div class="node-content">
+                                <div class="node-label">Send email</div>
+                            </div>
+                            <div class="node-output" data-output="main"></div>
+                        </div>
+
+                        <div class="workflow-node action-node" data-node-id="status" style="top: 550px; left: 250px;">
+                            <div class="node-input" data-input="main"></div>
+                            <div class="node-content">
+                                <div class="node-label">Get status like creating ticket or extract data from device</div>
+                            </div>
+                            <div class="node-output" data-output="main"></div>
+                        </div>
+
+                        <div class="workflow-node end-node" data-node-id="end" style="top: 650px; left: 150px;">
+                            <div class="node-input" data-input="main"></div>
+                            <div class="node-content">
+                                <div class="node-icon">
+                                    <i class="fas fa-stop"></i>
+                                </div>
+                                <div class="node-label">End</div>
+                            </div>
+                        </div>
+
+                        <!-- Trigger Configuration -->
+                        <div class="trigger-config" style="top: 50px; left: 400px;">
+                            <h4>Trigger Criterion</h4>
+                            <div class="trigger-option">
+                                <div class="trigger-label">IDL Trigger</div>
+                            </div>
+                            <div class="trigger-option">
+                                <div class="trigger-label">On-schedule/ Recurring every x mins</div>
+                            </div>
+                            <div class="trigger-option">
+                                <div class="trigger-label">Ad-hoc customer ticket</div>
+                            </div>
+                            <div class="trigger-option">
+                                <div class="trigger-label">ICM</div>
+                            </div>
+                        </div>
+
+                        <!-- Device Selection -->
+                        <div class="device-selector" style="top: 450px; left: 500px;">
+                            <div class="device-label">Select Device</div>
+                        </div>
+
+                        <!-- Flow Direction Indicators -->
+                        <div class="flow-indicator" style="top: 150px; left: 140px;">↓</div>
+                        <div class="flow-indicator" style="top: 320px; left: 140px;">↓</div>
+                        <div class="flow-indicator" style="top: 415px; left: 200px;">↘</div>
+                        <div class="flow-indicator" style="top: 510px; left: 410px;">→</div>
+                        <div class="flow-indicator" style="top: 570px; left: 590px;">↓</div>
+                        <div class="flow-indicator" style="top: 675px; left: 520px;">↙</div>
+
+                        <!-- SVG for connections -->
+                        <svg class="connections-layer" id="connections-svg">
+                            <defs>
+                                <marker id="arrowhead" markerWidth="12" markerHeight="8" 
+                                        refX="11" refY="4" orient="auto" markerUnits="strokeWidth">
+                                    <path d="M0,0 L0,8 L12,4 z" fill="#6366f1" stroke="#6366f1" stroke-width="1"/>
+                                </marker>
+                                <marker id="arrowhead-hover" markerWidth="14" markerHeight="10" 
+                                        refX="13" refY="5" orient="auto" markerUnits="strokeWidth">
+                                    <path d="M0,0 L0,10 L14,5 z" fill="#3b82f6" stroke="#3b82f6" stroke-width="1"/>
+                                </marker>
+                            </defs>
+                            <!-- Main workflow connections -->
+                            <path d="M 150 120 L 150 200" class="connection-line flowing" marker-end="url(#arrowhead)"/>
+                            <path d="M 150 280 L 150 360" class="connection-line flowing" marker-end="url(#arrowhead)"/>
+                            <path d="M 180 400 L 220 430" class="connection-line flowing" marker-end="url(#arrowhead)"/>
+                            <path d="M 250 470 L 350 520" class="connection-line flowing" marker-end="url(#arrowhead)"/>
+                            <path d="M 470 520 L 550 520" class="connection-line flowing" marker-end="url(#arrowhead)"/>
+                            <path d="M 600 550 L 600 600" class="connection-line flowing" marker-end="url(#arrowhead)"/>
+                            <path d="M 570 650 L 470 700" class="connection-line flowing" marker-end="url(#arrowhead)"/>
+                            <!-- Connections will be drawn here -->
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar - Playbooks/Scripts Library -->
+                <div class="sidebar right-sidebar">
+                    <div class="sidebar-header">
+                        <h3>Playbooks/Scripts Library</h3>
+                        <button class="btn-icon">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="library-content">
+                        <div class="library-section">
+                            <h4>Available Playbooks</h4>
+                            <div class="playbook-item" draggable="true" data-playbook="playbook1">
+                                <i class="fas fa-book"></i>
+                                <span>Playbook 1</span>
+                            </div>
+                            <div class="playbook-item" draggable="true" data-playbook="playbook2">
+                                <i class="fas fa-book"></i>
+                                <span>Playbook 2</span>
+                            </div>
+                        </div>
+                        <div class="library-section">
+                            <h4>Scripts</h4>
+                            <div class="script-item" draggable="true" data-script="script1">
+                                <i class="fas fa-code"></i>
+                                <span>Script 1</span>
+                            </div>
+                            <div class="script-item" draggable="true" data-script="script2">
+                                <i class="fas fa-code"></i>
+                                <span>Script 2</span>
+                            </div>
+                        </div>
+                        <div class="library-section">
+                            <h4>Custom</h4>
+                            <div class="custom-item upload" data-action="upload">
+                                <i class="fas fa-upload"></i>
+                                <span>Upload playbook or script</span>
+                            </div>
+                            <div class="custom-item create" data-action="create">
+                                <i class="fas fa-plus"></i>
+                                <span>Create my own playbook/script</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Node Configuration Modal -->
+    <div class="modal" id="node-config-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Configure Node</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="node-config-form">
+                    <div class="form-group">
+                        <label for="node-name">Node Name</label>
+                        <input type="text" id="node-name" name="nodeName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="node-description">Description</label>
+                        <textarea id="node-description" name="nodeDescription"></textarea>
+                    </div>
+                    <div class="form-group" id="action-specific-config">
+                        <!-- Action-specific configuration will be populated here -->
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-config">Cancel</button>
+                <button type="button" class="btn btn-primary" id="save-config">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="workflow-orchestrator.js"></script>
+</body>
+</html>
